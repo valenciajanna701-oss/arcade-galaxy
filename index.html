@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcade Galaxy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="starfield" aria-hidden="true"></div>
+  <div id="toast-wrap" aria-live="polite"></div>
+
+  <!-- AUTH -->
+  <section id="auth-screen" class="screen active">
+    <div class="auth-shell">
+      <div class="brand-block">
+        <p class="eyebrow">SISTEMA SOLAR ARCADE</p>
+        <h1 class="logo">ARCADE<br><span>GALAXY</span></h1>
+        <p class="tagline">Tu planeta crece con cada partida. Entra, juega y conquista la galaxia.</p>
+        <div class="orbit-preview" aria-hidden="true">
+          <div class="orbit o1"><div class="mini-planet p1"></div></div>
+          <div class="orbit o2"><div class="mini-planet p2"></div></div>
+          <div class="orbit o3"><div class="mini-planet p3"></div></div>
+          <div class="sun-core"></div>
+        </div>
+      </div>
+      <div class="auth-card panel">
+        <div class="auth-tabs">
+          <button class="tab active" data-tab="login" id="tab-login">Iniciar sesión</button>
+          <button class="tab" data-tab="register" id="tab-register">Registrarse</button>
+        </div>
+        <form id="auth-form" class="auth-form" autocomplete="off">
+          <label class="field" id="field-name">
+            <span id="label-user">Nombre de usuario</span>
+            <input id="auth-user" type="text" maxlength="60" placeholder="Ej: NovaPlayer" required />
+          </label>
+          <label class="field" id="field-email" style="display:none">
+            <span>Correo electronico</span>
+            <input id="auth-email" type="email" maxlength="60" placeholder="Ej: nombre@correo.com" />
+          </label>
+          <label class="field">
+            <span>Contrasena</span>
+            <input id="auth-pass" type="password" maxlength="24" placeholder="Minimo 4 caracteres" required />
+          </label>
+          <label class="field" id="field-pass2" style="display:none">
+            <span>Confirmar contrasena</span>
+            <input id="auth-pass2" type="password" maxlength="24" placeholder="Repite tu contrasena" />
+          </label>
+          <p id="auth-msg" class="form-msg"></p>
+          <button type="submit" class="btn primary full" id="auth-submit">Entrar a mi planeta</button>
+        </form>
+        <p class="tiny-note" id="auth-hint" style="margin-top:10px">Inicia sesion con tu usuario y contrasena.</p>
+        <div class="divider"><span>o</span></div>
+        <button class="btn ghost full" id="guest-btn">Jugar como invitado (2 juegos)</button>
+        <p class="tiny-note">Los invitados pueden jugar, pero solo los usuarios registrados entran al ranking y guardan su planeta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUB -->
+  <section id="hub-screen" class="screen">
+    <header class="topbar">
+      <div class="brand-mini">
+        <span class="brand-dot"></span>
+        <span class="brand-name">ARCADE GALAXY</span>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="theme-toggle" title="Modo oscuro/claro" aria-label="Cambiar tema">
+          <span id="theme-icon" class="ico ico-sun"></span>
+        </button>
+        <div class="user-chip" id="user-chip">
+          <span id="chip-avatar" class="chip-avatar av-ico av-a1"></span>
+          <div class="user-chip-text">
+            <span id="chip-name">Piloto</span>
+            <small id="chip-email" class="chip-email"></small>
+          </div>
+          <span id="chip-guest" class="guest-badge hidden">INVITADO</span>
+        </div>
+        <button class="btn small ghost" id="logout-btn">Salir</button>
+      </div>
+    </header>
+
+    <div class="hub-layout">
+      <aside class="planet-panel panel">
+        <p class="eyebrow">TU PLANETA</p>
+        <h2 id="planet-title">Planeta Nova</h2>
+        <div class="planet-visual-wrap">
+          <div class="planet-glow"></div>
+          <div id="planet-visual" class="planet-visual stage-1">
+            <div class="planet-surface">
+              <span class="planet-face" id="planet-face"><svg viewBox="0 0 64 64" class="planet-svg"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#3a6bff"/></linearGradient></defs><circle cx="32" cy="32" r="18" fill="url(#pg)"/><ellipse cx="32" cy="34" rx="30" ry="8" fill="none" stroke="#ffd27a" stroke-width="3"/></svg></span>
+              <div class="planet-ring"></div>
+              <div class="planet-cloud c1"></div>
+              <div class="planet-cloud c2"></div>
+              <div class="planet-city" id="planet-city"></div>
+            </div>
+          </div>
+          <div class="planet-orbiters" aria-hidden="true">
+            <span class="orbiter" id="orbiter-1"><svg viewBox="0 0 24 24" class="mini-svg"><path fill="#cfd8ff" d="M12 2l2 2-2 2-2-2 2-2zm-5 5l2 2-2 2-2-2 2-2zm10 0l2 2-2 2-2-2 2-2zM7 12l2 2-2 2-2-2 2-2zm10 0l2 2-2 2-2-2 2-2zm-5 5l2 2-2 2-2-2 2-2z"/></svg></span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat"><span class="stat-label">Nivel</span><span class="stat-value" id="stat-level">1</span></div>
+          <div class="stat"><span class="stat-label">Racha</span><span class="stat-value" id="stat-streak">0</span></div>
+          <div class="stat"><span class="stat-label">XP</span><span class="stat-value" id="stat-xp">0</span></div>
+          <div class="stat"><span class="stat-label">Llaves</span><span class="stat-value" id="stat-keys">0</span></div>
+        </div>
+        <div class="xp-block">
+          <div class="xp-head"><span>Progreso al siguiente nivel</span><span id="xp-label">0 / 100</span></div>
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        </div>
+
+        <div class="avatar-block">
+          <p class="subhead">Avatar personalizable</p>
+          <div class="avatar-options" id="avatar-options">
+            <button class="avatar-opt selected" data-avatar="A1"><span class="av-ico av-a1"></span></button>
+            <button class="avatar-opt" data-avatar="A2"><span class="av-ico av-a2"></span></button>
+            <button class="avatar-opt" data-avatar="A3"><span class="av-ico av-a3"></span></button>
+            <button class="avatar-opt locked" data-avatar="A4" data-unlock="level:2"><span class="av-ico av-a4"></span><small>Lv2</small></button>
+            <button class="avatar-opt locked" data-avatar="A5" data-unlock="level:4"><span class="av-ico av-a5"></span><small>Lv4</small></button>
+            <button class="avatar-opt locked" data-avatar="A6" data-unlock="wins:5"><span class="av-ico av-a6"></span><small>5W</small></button>
+          </div>
+        </div>
+
+        <div class="achievements-block">
+          <p class="subhead">Logros</p>
+          <div class="badges" id="badges">
+            <div class="badge locked" data-ach="first_win" title="Primera victoria"><span class="badge-icon ico ico-trophy"></span><span class="badge-name">Primera victoria</span></div>
+            <div class="badge locked" data-ach="streak_3" title="3 días seguidos"><span class="badge-icon ico ico-flame"></span><span class="badge-name">Racha x3</span></div>
+            <div class="badge locked" data-ach="games_5" title="Juega 5 partidas"><span class="badge-icon ico ico-game"></span><span class="badge-name">5 partidas</span></div>
+            <div class="badge locked" data-ach="kombat" title="Juega Infinity Kombat"><span class="badge-icon ico ico-swords"></span><span class="badge-name">Guerrero</span></div>
+            <div class="badge locked" data-ach="level_5" title="Llega a nivel 5"><span class="badge-icon ico ico-galaxy"></span><span class="badge-name">Nivel 5</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="arcade-main">
+        <div class="arcade-header">
+          <div>
+            <p class="eyebrow">CASA DE JUEGOS</p>
+            <h2>Elige tu misión</h2>
+            <p class="muted">Completa juegos para ganar XP, subir de nivel y conseguir llaves que abren nuevas puertas.</p>
+          </div>
+          <div class="daily-card panel">
+            <p class="daily-label">RETO DEL DÍA</p>
+            <p id="daily-name" class="daily-name">Pulso Estelar</p>
+            <p class="daily-note">Bono de XP x2 hoy</p>
+          </div>
+        </div>
+
+        <div class="doors-grid" id="doors-grid">
+          <!-- doors injected by JS -->
+        </div>
+
+        <div class="ranking-panel panel">
+          <div class="ranking-head">
+            <h3>Ranking galáctico</h3>
+            <p class="muted small">Solo usuarios registrados</p>
+          </div>
+          <div id="ranking-list" class="ranking-list"></div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="game-screen" class="screen">
+    <header class="game-topbar">
+      <button class="btn ghost small" id="back-hub">Volver al planeta</button>
+      <div class="game-title-wrap">
+        <p class="eyebrow" id="game-eyebrow">MISIÓN</p>
+        <h2 id="game-title">Juego</h2>
+      </div>
+      <div class="game-hud">
+        <span class="hud-pill">Puntos: <strong id="hud-score">0</strong></span>
+        <span class="hud-pill">XP: <strong id="hud-xp">0</strong></span>
+      </div>
+    </header>
+    <div id="game-container" class="game-container panel">
+      <!-- game mounts here -->
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
